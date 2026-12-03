@@ -1,0 +1,32 @@
+# Backend de Pulso en tu equipo (Postgres + API), con la MISMA imagen que corre en la nube.
+# No necesitas el código del backend: la imagen es pública.
+#   docker compose up -d
+#   http://localhost:8000/salud        → {"estado":"ok", ...}
+#   docker compose down -v             → apaga y borra los votos locales
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pulso
+      POSTGRES_PASSWORD: pulso   # solo para tu equipo
+      POSTGRES_DB: pulso
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulso -d pulso"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: ghcr.io/santiagohenao97/pulso-backend:v1.0.0
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://pulso:pulso@db:5432/pulso
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos:
