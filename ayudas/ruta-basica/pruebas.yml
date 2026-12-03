@@ -1,0 +1,23 @@
+# RUTA BÁSICA · Workflow de pruebas con huecos.
+# Cópialo a .github/workflows/pruebas.yml y reemplaza cada ___ (hay 3).
+# Objetivo: que cada Pull Request corra las pruebas y quede en verde o en rojo.
+name: pruebas
+
+on:
+  ___:                     # 1. ¿Qué evento debe disparar las pruebas cuando abres un PR?
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4           # trae el código del repositorio al runner
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ___                 # 2. Una versión de Node 20 o más reciente
+      - name: Pruebas unitarias
+        run: ___                            # 3. El mismo comando con el que corres las pruebas en tu equipo

@@ -1,0 +1,86 @@
+# RUTA BÁSICA · Workflow de publicación con huecos.
+# Cópialo a .github/workflows/publicar.yml y reemplaza cada ___ (hay 6).
+#
+# Hace tres cosas: corre las pruebas, publica la página en GitHub Pages y la comprueba en vivo.
+# Se dispara de dos formas:
+#   - al empujar una etiqueta:   git tag v1.0.0 && git push origin v1.0.0
+#   - a mano, para REVERTIR:     Actions → publicar → Run workflow → escribe una etiqueta anterior
+#
+# Antes de usarlo, crea dos variables en Settings → Secrets and variables → Actions → Variables:
+#   API_URL  la dirección del backend en la nube (te la da el profesor)
+#   EQUIPO   el nombre de tu equipo, en minúsculas y con guiones
+name: publicar
+run-name: publicar ${{ inputs.version || github.ref_name }}
+
+on:
+  push:
+    tags: ["___"]                           # 1. ¿Qué etiquetas deben publicar? (pista: todas las que empiezan por v)
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Etiqueta a publicar (para revertir, una anterior)"
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  VERSION: ${{ inputs.version || github.ref_name }}
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+
+  publicar:
+    needs: ___                              # 2. ¿Qué job tiene que pasar antes de publicar?
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    outputs:
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VERSION }}
+
+      - name: Armar el sitio con la configuración de producción
+        env:
+          API_URL: ${{ vars.___ }}          # 3. ¿Qué variable del repositorio trae la dirección del backend?
+          EQUIPO: ${{ vars.EQUIPO }}
+        run: |
+          mkdir _sitio
+          cp *.html *.js *.css _sitio/
+          cat > _sitio/config.js <<FIN
+          window.PULSO_CONFIG = { apiUrl: "$API_URL", equipo: "$EQUIPO", version: "$VERSION" };
+          FIN
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ___                         # 4. ¿Qué carpeta se publica?
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4
+
+  comprobar:
+    needs: publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobación en vivo
+        # 5 y 6. Completa el comando: la URL publicada y la versión que esperas ver.
+        #        Pista: la URL sale del job 'publicar' (needs.publicar.outputs.url).
+        run: node scripts/comprobar-publicacion.mjs "___" --version "___"
