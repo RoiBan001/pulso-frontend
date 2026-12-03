@@ -36,3 +36,7 @@ h3 { font-size: 16px; margin: 24px 0 8px; color: var(--suave); font-weight: 600;
 .resultados { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .total { font-weight: 400; }
 footer { margin-top: 24px; color: var(--suave); font-size: 12px; }
+.etiqueta { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.etiqueta span:last-child { color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barra { height: 10px; border-radius: 999px; background: var(--barra); overflow: hidden; margin-top: 4px; }
+.barra > div { height: 100%; background: var(--acento); border-radius: 999px; transition: width 0.4s ease; }

@@ -1,3 +1,5 @@
+import { porcentajes, textoTotal } from "./vista.js";
+
 const config = window.PULSO_CONFIG || {};
 const $ = (id) => document.getElementById(id);
 const base = (config.apiUrl || "").replace(/\/+$/, "");
@@ -15,13 +17,23 @@ async function pedir(ruta, opciones) {
 
 function pintarResultados(resultados) {
   $("resultados").replaceChildren(
-    ...resultados.opciones.map((o) => {
+    ...porcentajes(resultados.opciones).map((o) => {
       const li = document.createElement("li");
-      li.textContent = `${o.texto}: ${o.votos}`;
+      const etiqueta = document.createElement("div");
+      etiqueta.className = "etiqueta";
+      etiqueta.innerHTML = "<span></span><span></span>";
+      etiqueta.children[0].textContent = o.texto;
+      etiqueta.children[1].textContent = `${o.porcentaje}% · ${o.votos}`;
+      const barra = document.createElement("div");
+      barra.className = "barra";
+      const relleno = document.createElement("div");
+      relleno.style.width = `${o.porcentaje}%`;
+      barra.append(relleno);
+      li.append(etiqueta, barra);
       return li;
     })
   );
-  $("total").textContent = `(${resultados.total})`;
+  $("total").textContent = `· ${textoTotal(resultados.total)}`;
 }
 
 async function enviarVoto(opcionId, boton) {
