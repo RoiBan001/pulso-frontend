@@ -1,18 +1,12 @@
+import { obtenerPregunta, obtenerResultados, votar } from "./api.js";
 import { porcentajes, textoTotal } from "./vista.js";
 
 const config = window.PULSO_CONFIG || {};
 const $ = (id) => document.getElementById(id);
-const base = (config.apiUrl || "").replace(/\/+$/, "");
 
 function mostrarEstado(texto, tipo = "") {
   $("estado").textContent = texto;
   $("estado").className = `estado ${tipo}`;
-}
-
-async function pedir(ruta, opciones) {
-  const r = await fetch(base + ruta, opciones);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
 }
 
 function pintarResultados(resultados) {
@@ -36,16 +30,24 @@ function pintarResultados(resultados) {
   $("total").textContent = `· ${textoTotal(resultados.total)}`;
 }
 
+function pintarPregunta(pregunta) {
+  $("pregunta").textContent = pregunta.texto;
+  $("opciones").replaceChildren(
+    ...pregunta.opciones.map((o) => {
+      const boton = document.createElement("button");
+      boton.textContent = o.texto;
+      boton.addEventListener("click", () => enviarVoto(o.id, boton));
+      return boton;
+    })
+  );
+}
+
 async function enviarVoto(opcionId, boton) {
   boton.disabled = true;
   try {
-    await pedir(`/equipos/${config.equipo}/votos`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ opcion_id: opcionId }),
-    });
+    await votar(config.apiUrl, config.equipo, opcionId);
     mostrarEstado("¡Voto registrado!", "ok");
-    pintarResultados(await pedir(`/equipos/${config.equipo}/resultados`));
+    pintarResultados(await obtenerResultados(config.apiUrl, config.equipo));
   } catch (e) {
     mostrarEstado(`No se pudo votar: ${e.message}`, "error");
   } finally {
@@ -56,17 +58,16 @@ async function enviarVoto(opcionId, boton) {
 async function iniciar() {
   $("equipo").textContent = config.equipo || "sin equipo";
   $("version").textContent = config.version || "local";
-  const pregunta = await pedir("/pregunta");
-  $("pregunta").textContent = pregunta.texto;
-  $("opciones").replaceChildren(
-    ...pregunta.opciones.map((o) => {
-      const boton = document.createElement("button");
-      boton.textContent = o.texto;
-      boton.addEventListener("click", () => enviarVoto(o.id, boton));
-      return boton;
-    })
-  );
-  pintarResultados(await pedir(`/equipos/${config.equipo}/resultados`));
+  if (!config.apiUrl || !config.equipo) {
+    mostrarEstado("Falta configurar apiUrl y equipo en config.js", "error");
+    return;
+  }
+  try {
+    pintarPregunta(await obtenerPregunta(config.apiUrl));
+    pintarResultados(await obtenerResultados(config.apiUrl, config.equipo));
+  } catch (e) {
+    mostrarEstado(`No hay conexión con el backend (${config.apiUrl}): ${e.message}`, "error");
+  }
 }
 
-iniciar().catch((e) => mostrarEstado(`No hay conexión con el backend (${base}): ${e.message}`, "error"));
+iniciar();
