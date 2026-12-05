@@ -3,7 +3,7 @@
 **Pulso** es una app de votación en vivo. El backend ya está corriendo en la nube; esta es la página donde la gente vota.
 
 **Ustedes no programan la app: son el equipo DevOps.** El código ya lo dejaron los desarrolladores en cuatro ramas.
-Su trabajo es llevarlo a producción con dos workflows de GitHub Actions: uno que prueba cada cambio y otro que publica, comprueba en vivo y permite volver atrás.
+Hoy no hay nada en producción: la página nunca se ha publicado. Su trabajo es llevarla a producción con dos workflows de GitHub Actions: uno que prueba cada cambio y otro que publica, comprueba en vivo y permite volver atrás.
 
 ```
  navegador ──► GitHub Pages (esta página) ──► backend en la nube (API + Postgres)
@@ -15,7 +15,7 @@ Su trabajo es llevarlo a producción con dos workflows de GitHub Actions: uno qu
 
 | Rama | Qué trae | Qué hacen con ella |
 |---|---|---|
-| `main` | La app v1.0 con **dos errores**. Sin workflows | La que se publica. Aquí agregan los workflows |
+| `main` | El código que dejaron los desarrolladores. **Nunca se ha publicado** y trae dos errores que nadie vio: nadie corre las pruebas | Aquí agregan los workflows. Desde aquí se publica, cuando esté en verde |
 | `correccion-errores` | Los dos errores, **ya corregidos** | La integran con un Pull Request |
 | `nueva-version` | La v1.1. Pasa las pruebas, pero trae un error que **solo aparece en internet** | La integran y la publican |
 | `correccion-v1.1.1` | La corrección de ese error | La integran y la publican al final |
