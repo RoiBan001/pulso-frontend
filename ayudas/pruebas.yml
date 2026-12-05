@@ -1,4 +1,4 @@
-# RUTA BÁSICA · Workflow de pruebas con huecos.
+# PLANTILLA (alcance 1) · Workflow de pruebas con huecos.
 # Cópialo a .github/workflows/pruebas.yml y reemplaza cada ___ (hay 3).
 # Objetivo: que cada Pull Request corra las pruebas y quede en verde o en rojo.
 name: pruebas

@@ -1,4 +1,4 @@
-# RUTA BÁSICA · Workflow de publicación con huecos.
+# PLANTILLA (alcance 1) · Workflow de publicación con huecos.
 # Cópialo a .github/workflows/publicar.yml y reemplaza cada ___ (hay 6).
 #
 # Hace tres cosas: corre las pruebas, publica la página en GitHub Pages y la comprueba en vivo.
