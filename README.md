@@ -27,7 +27,13 @@ Funciona en el equipo de quien la escribió… y nada más: tiene errores, nadie
 
 ## Prepárate (10 min)
 
-Elige **una** forma de trabajar:
+**Una persona del equipo** hace la copia del repositorio:
+
+1. **Fork** (arriba a la derecha). **Desmarca «Copy the main branch only»**: necesitan también la rama `nueva-version`.
+2. En su fork: **Settings → Collaborators → Add people**, y agreguen al resto del equipo.
+3. En su fork, abran la pestaña **Actions** y, si GitHub lo pide, actívenla («I understand my workflows, go ahead and enable them»).
+
+Después, cada quien elige **una** forma de trabajar:
 
 | Opción | Necesitas | Cómo |
 |---|---|---|
@@ -104,7 +110,8 @@ Acepta peticiones desde `https://*.github.io` y desde `localhost`. Limita los vo
 
 | Síntoma | Causa probable |
 |---|---|
-| El PR propone fusionar en otro repositorio | Al abrir el PR, cambien **base repository** al de su equipo |
+| El PR propone fusionar en otro repositorio | Al abrir el PR, cambien **base repository** al de su equipo (su fork), no al original |
+| `Deployment failed, try again later` al publicar | Falla momentánea de GitHub Pages. Abran la ejecución y usen **Re-run failed jobs** |
 | El workflow no aparece en *Actions* | El archivo no está en `.github/workflows/` o no está en la rama `main` |
 | `Resource not accessible by integration` | Faltan `permissions:` (`pages: write`, `id-token: write`) |
 | La página carga pero no vota | Abran la consola del navegador (F12): ¿a qué dirección llama? ¿hay un error de CORS? |
