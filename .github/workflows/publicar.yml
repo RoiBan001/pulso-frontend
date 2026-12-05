@@ -1,0 +1,73 @@
+name: publicar
+run-name: publicar ${{ inputs.version || github.ref_name }}
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Déjalo vacío: se publica la etiqueta elegida en «Use workflow from»"
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  VERSION: ${{ inputs.version || github.ref_name }}
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+
+  publicar:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    outputs:
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VERSION }}
+
+      - name: Armar el sitio con la configuración de producción
+        env:
+          API_URL: ${{ vars.API_URL }}
+          EQUIPO: ${{ vars.EQUIPO }}
+        run: |
+          mkdir _sitio
+          cp *.html *.js *.css _sitio/
+          cat > _sitio/config.js <<FIN
+          window.PULSO_CONFIG = { apiUrl: "$API_URL", equipo: "$EQUIPO", version: "$VERSION" };
+          FIN
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4
+
+  comprobar:
+    needs: publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobación en vivo
+        run: node scripts/comprobar-publicacion.mjs "${{ needs.publicar.outputs.url }}" --version "${{ env.VERSION }}"
