@@ -125,7 +125,7 @@ Acepta peticiones desde `https://*.github.io` y desde `localhost`. Limita los vo
 | Faltan las ramas `correccion-…` o `nueva-version` | El fork copió solo `main`: rehagan el fork desmarcando «Copy the main branch only» |
 | El PR propone fusionar en otro repositorio | Al abrir el PR, cambien **base repository** al de su equipo (su fork), no al original |
 | Revertí a mano, salió en verde, pero la página sigue mostrando la versión rota | Lo lanzaron desde `main`, que es justo la versión rota, y Pages ignora un despliegue del mismo commit. Vuelvan a lanzarlo eligiendo la **etiqueta** en *Use workflow from* |
-| `Deployment failed, try again later` al publicar | Falla momentánea de GitHub Pages. Abran la ejecución y usen **Re-run failed jobs** |
+| `Deployment failed, try again later` al publicar | Falla momentánea de GitHub Pages. Vuelvan a lanzarlo con **Run workflow** desde la misma etiqueta (un *Re-run* puede chocar con el artefacto anterior) |
 | El workflow no aparece en *Actions* | El archivo no está en `.github/workflows/` o no está en la rama `main` |
 | `Resource not accessible by integration` | Faltan `permissions:` (`pages: write`, `id-token: write`) |
 | La página carga pero no vota | Abran la consola del navegador (F12): ¿a qué dirección llama? ¿hay un error de CORS? |
