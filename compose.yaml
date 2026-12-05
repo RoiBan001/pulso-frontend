@@ -19,7 +19,7 @@ services:
       retries: 20
 
   backend:
-    image: ghcr.io/santiagohenao97/pulso-backend:v1.0.0
+    image: ghcr.io/santiagohenao97/pulso-backend:v1.0.1
     ports:
       - "8000:8000"
     environment:
