@@ -2,7 +2,7 @@
 
 export function porcentajes(opciones) {
   const total = opciones.reduce((suma, o) => suma + o.votos, 0);
-  return opciones.map((o) => ({ ...o, porcentaje: Math.round((o.votos / total) * 100) }));
+  return opciones.map((o) => ({ ...o, porcentaje: total ? Math.round((o.votos / total) * 100) : 0 }));
 }
 
 export function textoTotal(n) {
