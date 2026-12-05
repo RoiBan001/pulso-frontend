@@ -17,8 +17,8 @@ Hoy no hay nada en producción: la página nunca se ha publicado. Su trabajo es 
 |---|---|---|
 | `main` | El código que dejaron los desarrolladores. **Nunca se ha publicado** y trae dos errores que nadie vio: nadie corre las pruebas | Aquí agregan los workflows. Desde aquí se publica, cuando esté en verde |
 | `correccion-errores` | Los dos errores, **ya corregidos** | La integran con un Pull Request |
-| `nueva-version` | La v1.1. Pasa las pruebas, pero trae un error que **solo aparece en internet** | La integran y la publican |
-| `correccion-v1.1.1` | La corrección de ese error | La integran y la publican al final |
+| `nueva-version` | La v1.1. Pasa las pruebas y **funciona en local**, pero **en Pages falla**: pide 3 archivos que no encuentra (404) | La integran y la publican |
+| `correccion-v1.1.1` | La corrección: con ella la página **vuelve a funcionar en Pages** | La integran y la publican al final |
 
 `.github/workflows/` está vacía: esa parte la construyen ustedes.
 
@@ -54,10 +54,10 @@ Para crear etiquetas necesitan una terminal con Git: **Codespaces** (*Code → C
 |---|---|---|
 | 1 | **Agreguen el workflow de pruebas** en `main`: `.github/workflows/pruebas.yml` | «pruebas» en **rojo**: encontró los dos errores |
 | 2 | **Integren la corrección:** PR de `correccion-errores` hacia **su** `main` y *Merge* | El PR en **verde** |
-| 3 | **Publiquen la v1.0.0:** agreguen `.github/workflows/publicar.yml`, y `git tag v1.0.0` + `git push origin v1.0.0` | «publicar v1.0.0» en verde y su equipo en el tablero |
-| 4 | **Publiquen la versión nueva:** PR de `nueva-version`, *Merge* y etiqueta `v1.1.0` | El PR en verde… ¿y «publicar v1.1.0»? |
+| 3 | **Publiquen la v1.0.0:** agreguen `.github/workflows/publicar.yml`, y `git tag v1.0.0` + `git push origin v1.0.0` | «publicar v1.0.0» en verde: **funciona en Pages** y su equipo aparece en el tablero |
+| 4 | **Publiquen la versión nueva:** PR de `nueva-version`, *Merge* y etiqueta `v1.1.0` | El PR en verde (en local funciona)… y «publicar v1.1.0» en **rojo**: en Pages, **3 archivos en 404** |
 | 5 | **Reviertan** si la comprobación falló: *Actions → publicar → Run workflow → Use workflow from → Tags → v1.0.0* | La página funcionando otra vez con `v1.0.0` |
-| 6 | **Corrijan:** expliquen el mensaje rojo de la comprobación; PR de `correccion-v1.1.1`, *Merge* y etiqueta `v1.1.1` | «publicar v1.1.1» en verde |
+| 6 | **Corrijan:** expliquen el mensaje rojo de la comprobación; PR de `correccion-v1.1.1`, *Merge* y etiqueta `v1.1.1` | «publicar v1.1.1» en verde: **funciona en Pages** |
 
 Si no ven lo que dice la última columna, **no sigan**: revisen o pidan ayuda. Mínimo para todos: pasos 1 a 5.
 
