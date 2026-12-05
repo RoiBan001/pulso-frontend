@@ -3,7 +3,7 @@
 **Pulso** es una app de votación en vivo. El backend ya está corriendo en la nube; esta es la página donde la gente vota.
 
 **Ustedes no programan la app: son el equipo DevOps.** El código ya lo dejaron los desarrolladores en cuatro ramas.
-Su trabajo es llevarlo a producción con dos workflows de GitHub Actions: uno que prueba cada cambio y otro que publica, comprueba en vivo y permite volver atrás.
+Hoy no hay nada en producción: la página nunca se ha publicado. Su trabajo es llevarla a producción con dos workflows de GitHub Actions: uno que prueba cada cambio y otro que publica, comprueba en vivo y permite volver atrás.
 
 ```
  navegador ──► GitHub Pages (esta página) ──► backend en la nube (API + Postgres)
@@ -15,10 +15,10 @@ Su trabajo es llevarlo a producción con dos workflows de GitHub Actions: uno qu
 
 | Rama | Qué trae | Qué hacen con ella |
 |---|---|---|
-| `main` | La app v1.0 con **dos errores**. Sin workflows | La que se publica. Aquí agregan los workflows |
+| `main` | El código que dejaron los desarrolladores. **Nunca se ha publicado** y trae dos errores que nadie vio: nadie corre las pruebas | Aquí agregan los workflows. Desde aquí se publica, cuando esté en verde |
 | `correccion-errores` | Los dos errores, **ya corregidos** | La integran con un Pull Request |
-| `nueva-version` | La v1.1. Pasa las pruebas, pero trae un error que **solo aparece en internet** | La integran y la publican |
-| `correccion-v1.1.1` | La corrección de ese error | La integran y la publican al final |
+| `nueva-version` | La v1.1. Pasa las pruebas y **funciona en local**, pero **en Pages falla**: pide 3 archivos que no encuentra (404) | La integran y la publican |
+| `correccion-v1.1.1` | La corrección: con ella la página **vuelve a funcionar en Pages** | La integran y la publican al final |
 
 `.github/workflows/` está vacía: esa parte la construyen ustedes.
 
@@ -54,10 +54,10 @@ Para crear etiquetas necesitan una terminal con Git: **Codespaces** (*Code → C
 |---|---|---|
 | 1 | **Agreguen el workflow de pruebas** en `main`: `.github/workflows/pruebas.yml` | «pruebas» en **rojo**: encontró los dos errores |
 | 2 | **Integren la corrección:** PR de `correccion-errores` hacia **su** `main` y *Merge* | El PR en **verde** |
-| 3 | **Publiquen la v1.0.0:** agreguen `.github/workflows/publicar.yml`, y `git tag v1.0.0` + `git push origin v1.0.0` | «publicar v1.0.0» en verde y su equipo en el tablero |
-| 4 | **Publiquen la versión nueva:** PR de `nueva-version`, *Merge* y etiqueta `v1.1.0` | El PR en verde… ¿y «publicar v1.1.0»? |
+| 3 | **Publiquen la v1.0.0:** agreguen `.github/workflows/publicar.yml`, y `git tag v1.0.0` + `git push origin v1.0.0` | «publicar v1.0.0» en verde: **funciona en Pages** y su equipo aparece en el tablero |
+| 4 | **Publiquen la versión nueva:** PR de `nueva-version`, *Merge* y etiqueta `v1.1.0` | El PR en verde (en local funciona)… y «publicar v1.1.0» en **rojo**: en Pages, **3 archivos en 404** |
 | 5 | **Reviertan** si la comprobación falló: *Actions → publicar → Run workflow → Use workflow from → Tags → v1.0.0* | La página funcionando otra vez con `v1.0.0` |
-| 6 | **Corrijan:** expliquen el mensaje rojo de la comprobación; PR de `correccion-v1.1.1`, *Merge* y etiqueta `v1.1.1` | «publicar v1.1.1» en verde |
+| 6 | **Corrijan:** expliquen el mensaje rojo de la comprobación; PR de `correccion-v1.1.1`, *Merge* y etiqueta `v1.1.1` | «publicar v1.1.1» en verde: **funciona en Pages** |
 
 Si no ven lo que dice la última columna, **no sigan**: revisen o pidan ayuda. Mínimo para todos: pasos 1 a 5.
 
@@ -124,8 +124,8 @@ Acepta peticiones desde `https://*.github.io` y desde `localhost`. Limita los vo
 |---|---|
 | Faltan las ramas `correccion-…` o `nueva-version` | El fork copió solo `main`: rehagan el fork desmarcando «Copy the main branch only» |
 | El PR propone fusionar en otro repositorio | Al abrir el PR, cambien **base repository** al de su equipo (su fork), no al original |
-| Revertí a mano, salió en verde, pero la página sigue mostrando la versión rota | Lo lanzaron desde `main`, que es justo la versión rota, y Pages ignora un despliegue del mismo commit. Vuelvan a lanzarlo eligiendo la **etiqueta** en *Use workflow from* |
-| `Deployment failed, try again later` al publicar | Falla momentánea de GitHub Pages. Abran la ejecución y usen **Re-run failed jobs** |
+| Revertí y la comprobación dice que la página no sirvió `v1.0.0` | Lo lanzaron desde `main` (que es la versión rota) o justo después de la publicación anterior: Pages ignoró ese despliegue. Lánzenlo desde la **etiqueta** en *Use workflow from*; si ya era así, esperen 2 minutos y vuelvan a lanzarlo |
+| `Deployment failed, try again later` al publicar | Falla momentánea de GitHub Pages. Vuelvan a lanzarlo con **Run workflow** desde la misma etiqueta (un *Re-run* puede chocar con el artefacto anterior) |
 | El workflow no aparece en *Actions* | El archivo no está en `.github/workflows/` o no está en la rama `main` |
 | `Resource not accessible by integration` | Faltan `permissions:` (`pages: write`, `id-token: write`) |
 | La página carga pero no vota | Abran la consola del navegador (F12): ¿a qué dirección llama? ¿hay un error de CORS? |
