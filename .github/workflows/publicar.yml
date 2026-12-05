@@ -71,3 +71,23 @@ jobs:
           node-version: 22
       - name: Comprobación en vivo
         run: node scripts/comprobar-publicacion.mjs "${{ needs.publicar.outputs.url }}" --version "${{ env.VERSION }}"
+  revertir:
+    needs: comprobar
+    if: failure() && needs.comprobar.result == 'failure' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Volver a publicar la última versión verificada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ANTERIOR=$(gh run list -R "${{ github.repository }}" -w publicar -s success -L 1 \
+                     --json headBranch --jq '.[0].headBranch // empty')
+          if [ -z "$ANTERIOR" ]; then
+            echo "::error::No hay ninguna versión verificada a la cual volver"; exit 1
+          fi
+          echo "::warning::$VERSION falló la comprobación en vivo. Revirtiendo a $ANTERIOR"
+          # Pages puede ignorar un despliegue lanzado justo después del anterior (ver README).
+          sleep 60
+          gh workflow run publicar -R "${{ github.repository }}" --ref "$ANTERIOR"
