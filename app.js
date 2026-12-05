@@ -66,8 +66,18 @@ async function iniciar() {
   try {
     pintarPregunta(await obtenerPregunta(config.apiUrl));
     pintarResultados(await obtenerResultados(config.apiUrl, config.equipo));
+    setInterval(refrescar, 5000);
   } catch (e) {
     mostrarEstado(`No hay conexión con el backend (${config.apiUrl}): ${e.message}`, "error");
+  }
+}
+
+// Los resultados se actualizan solos: así se ven llegar los votos de los demás.
+async function refrescar() {
+  try {
+    pintarResultados(await obtenerResultados(config.apiUrl, config.equipo));
+  } catch {
+    // un fallo momentáneo no debe borrar lo que ya se ve; se reintenta en 5 s
   }
 }
 
