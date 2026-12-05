@@ -65,7 +65,7 @@ No lo dejes así en un commit: esa dirección la pone el workflow al publicar.
 
 | Ruta | Para quién | Qué hacen |
 |---|---|---|
-| **Básica** | Primera vez con GitHub Actions | Copian `ayudas/ruta-basica/*.yml` a `.github/workflows/` y completan los huecos `___`. La reversión es **manual**: *Actions → publicar → Run workflow* con una etiqueta anterior |
+| **Básica** | Primera vez con GitHub Actions | Copian `ayudas/ruta-basica/*.yml` a `.github/workflows/` y completan los huecos `___`. La reversión es **manual**: *Actions → publicar → Run workflow* y en **Use workflow from** eligen la pestaña *Tags* y la etiqueta a la que quieren volver |
 | **Intermedia** | Ya usaron Actions | Escriben los workflows desde cero con lo que pide la tabla de abajo. Separan *desplegar una versión* en su propio workflow, reutilizable para revertir |
 | **Avanzada** | Ya manejan CI/CD | Todo lo anterior y además: **reversión automática** (si la comprobación falla, se vuelve a publicar la última versión verificada; pista: una etiqueta `ultima-verificada` que se mueve sola), una **prueba de integración** en el PR contra el backend levantado como contenedor (`services:` del workflow con Postgres y la imagen del backend) y **protección de la rama** `main` para que nadie integre sin pruebas en verde |
 
@@ -111,6 +111,7 @@ Acepta peticiones desde `https://*.github.io` y desde `localhost`. Limita los vo
 | Síntoma | Causa probable |
 |---|---|
 | El PR propone fusionar en otro repositorio | Al abrir el PR, cambien **base repository** al de su equipo (su fork), no al original |
+| Revertí a mano, salió en verde, pero la página sigue mostrando la versión rota | Lo lanzaron desde `main`, que es justo la versión rota, y Pages ignora un despliegue del mismo commit. Vuelvan a lanzarlo eligiendo la **etiqueta** en *Use workflow from* |
 | `Deployment failed, try again later` al publicar | Falla momentánea de GitHub Pages. Abran la ejecución y usen **Re-run failed jobs** |
 | El workflow no aparece en *Actions* | El archivo no está en `.github/workflows/` o no está en la rama `main` |
 | `Resource not accessible by integration` | Faltan `permissions:` (`pages: write`, `id-token: write`) |

@@ -4,7 +4,9 @@
 # Hace tres cosas: corre las pruebas, publica la página en GitHub Pages y la comprueba en vivo.
 # Se dispara de dos formas:
 #   - al empujar una etiqueta:   git tag v1.0.0 && git push origin v1.0.0
-#   - a mano, para REVERTIR:     Actions → publicar → Run workflow → escribe una etiqueta anterior
+#   - a mano, para REVERTIR:     Actions → publicar → Run workflow → en «Use workflow from» elige la
+#                                pestaña Tags y la etiqueta a la que quieres volver (ej. v1.0.0)
+#     Ojo: lanzarlo desde main NO revierte si main es justo la versión rota (Pages lo ignora).
 #
 # Antes de usarlo, crea dos variables en Settings → Secrets and variables → Actions → Variables:
 #   API_URL  la dirección del backend en la nube (te la da el profesor)
@@ -18,8 +20,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Etiqueta a publicar (para revertir, una anterior)"
-        required: true
+        description: "Déjalo vacío: se publica la etiqueta elegida en «Use workflow from»"
+        required: false
 
 permissions:
   contents: read
