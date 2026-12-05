@@ -30,7 +30,7 @@ export async function votar(base, equipo, opcionId, pedir = fetch) {
   const respuesta = await pedir(urlDe(base, `/equipos/${encodeURIComponent(equipo)}/votos`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ opcion: opcionId }),
+    body: JSON.stringify({ opcion_id: opcionId }),
   });
   return leer(respuesta);
 }
