@@ -27,7 +27,7 @@ function pintarResultados(resultados) {
       return li;
     })
   );
-  $("total").textContent = `· ${textoTotal(resultados.total)}`;
+  $("total").textContent = textoTotal(resultados.total);
 }
 
 function pintarPregunta(pregunta) {
@@ -46,6 +46,7 @@ async function enviarVoto(opcionId, boton) {
   boton.disabled = true;
   try {
     await votar(config.apiUrl, config.equipo, opcionId);
+    document.querySelectorAll("#opciones button").forEach((b) => b.classList.toggle("elegida", b === boton));
     mostrarEstado("¡Voto registrado!", "ok");
     pintarResultados(await obtenerResultados(config.apiUrl, config.equipo));
   } catch (e) {

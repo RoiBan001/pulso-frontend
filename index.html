@@ -8,18 +8,22 @@
 </head>
 <body>
   <main class="tarjeta">
-    <header>
-      <h1>Pulso</h1>
+    <header class="cabecera">
+      <div class="marca"><span class="latido" aria-hidden="true"></span>Pulso</div>
       <span class="equipo" id="equipo"></span>
     </header>
-    <h2 id="pregunta">Cargando pregunta…</h2>
+    <p class="antetitulo">Pregunta en vivo</p>
+    <h1 id="pregunta" class="pregunta">Cargando pregunta…</h1>
     <div id="opciones" class="opciones"></div>
     <p id="estado" class="estado" role="status"></p>
-    <section>
-      <h3>Resultados del equipo <span id="total" class="total"></span></h3>
+    <section class="bloque-resultados">
+      <div class="titulo-resultados">
+        <h2>Resultados del equipo</h2>
+        <span id="total" class="total"></span>
+      </div>
       <ul id="resultados" class="resultados"></ul>
     </section>
-    <footer>versión <span id="version"></span></footer>
+    <footer class="pie">versión <span id="version" class="chip"></span></footer>
   </main>
   <script src="config.js"></script>
   <script type="module" src="app.js"></script>
